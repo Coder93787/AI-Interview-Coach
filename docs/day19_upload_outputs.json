@@ -1,0 +1,88 @@
+[
+  {
+    "case": "plain_text_upload",
+    "status": "ok",
+    "output": {
+      "status": "ok",
+      "filename": "resume.txt",
+      "source_type": "plain_text",
+      "cleaned_text": "Senior Backend Engineer\n\nSkills: Python, FastAPI, PostgreSQL, Redis, Docker.\nBuilt distributed payment systems.",
+      "char_count": 111,
+      "word_count": 13,
+      "detected_skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Docker"
+      ]
+    }
+  },
+  {
+    "case": "pdf_upload",
+    "status": "ok",
+    "output": {
+      "status": "ok",
+      "filename": "candidate_cv.pdf",
+      "source_type": "pdf",
+      "cleaned_text": "Full-Stack Developer skilled in React, Node.js, PostgreSQL and Redis",
+      "char_count": 68,
+      "word_count": 9,
+      "detected_skills": [
+        "React",
+        "Node.js",
+        "PostgreSQL",
+        "Redis"
+      ]
+    }
+  },
+  {
+    "case": "raw_text_input",
+    "status": "ok",
+    "output": {
+      "status": "ok",
+      "filename": "pasted_input.txt",
+      "source_type": "raw_text",
+      "cleaned_text": "Preparing for System Design with Kafka and SQL.",
+      "char_count": 47,
+      "word_count": 8,
+      "detected_skills": [
+        "Kafka",
+        "System Design",
+        "SQL"
+      ]
+    }
+  },
+  {
+    "case": "empty_file_rejected",
+    "status": "handled",
+    "error": "Uploaded text file is empty."
+  },
+  {
+    "case": "corrupt_pdf_rejected",
+    "status": "handled",
+    "error": "Invalid PDF file: missing %PDF header signature."
+  },
+  {
+    "case": "unsupported_ext_rejected",
+    "status": "handled",
+    "error": "Unsupported file format '.exe'. Allowed formats: .pdf, .txt, .md"
+  },
+  {
+    "case": "multipart_upload",
+    "status": "ok",
+    "output": {
+      "status": "ok",
+      "filename": "notes.md",
+      "source_type": "plain_text",
+      "cleaned_text": "# Study Notes\nMicroservices with Docker and Kubernetes.",
+      "char_count": 55,
+      "word_count": 8,
+      "detected_skills": [
+        "Docker",
+        "Kubernetes",
+        "Microservices"
+      ]
+    }
+  }
+]

@@ -1,0 +1,231 @@
+[
+  {
+    "test_id": 1,
+    "title": "Junior Frontend \u2014 Event Loop & Microtasks (Accurate)",
+    "role": "Frontend Engineer",
+    "level": "Junior",
+    "input_question": "Explain how the browser Event Loop handles microtasks vs macrotasks.",
+    "candidate_input": "The browser has a single call stack for synchronous JavaScript. Asynchronous operations like fetch or Promises enter the Microtask queue, while setTimeout enters the Macrotask queue. The event loop checks the stack, and once it is empty, it drains the ENTIRE microtask queue before running the next macrotask.",
+    "structured_output": {
+      "score": 8.2,
+      "accuracy_score": 9.0,
+      "depth_score": 8.2,
+      "comm_score": 6.6,
+      "strengths": [
+        "Addressed: Call stack handles synchronous execution",
+        "Addressed: Microtasks (Promises) drain completely before macrotasks",
+        "Addressed: setTimeout callbacks enter the macrotask queue"
+      ],
+      "gaps": [
+        "Could deepen discussion on production monitoring and edge-case failure modes"
+      ],
+      "feedback": "Good foundational explanation covering 3 of 3 target areas. To elevate to Staff level, strengthen concrete production tradeoffs and failure mitigations.",
+      "ideal_answer": "A production-grade answer clearly highlights latency tradeoffs, concurrency locks, data consistency guarantees, and failure recovery protocols."
+    }
+  },
+  {
+    "test_id": 2,
+    "title": "Junior Frontend \u2014 Event Loop (Vague)",
+    "role": "Frontend Engineer",
+    "level": "Junior",
+    "input_question": "Explain how the browser Event Loop handles microtasks vs macrotasks.",
+    "candidate_input": "Event loop handles asynchronous things in Javascript so it doesn't freeze the page.",
+    "structured_output": {
+      "score": 5.4,
+      "accuracy_score": 5.7,
+      "depth_score": 5.0,
+      "comm_score": 5.4,
+      "strengths": [
+        "Addressed: Call stack handles synchronous execution"
+      ],
+      "gaps": [
+        "Missing consideration: Microtasks (Promises) drain completely before macrotasks",
+        "Missing consideration: setTimeout callbacks enter the macrotask queue"
+      ],
+      "feedback": "Good foundational explanation covering 1 of 3 target areas. To elevate to Staff level, strengthen concrete production tradeoffs and failure mitigations.",
+      "ideal_answer": "A production-grade answer clearly highlights latency tradeoffs, concurrency locks, data consistency guarantees, and failure recovery protocols."
+    }
+  },
+  {
+    "test_id": 3,
+    "title": "Junior Frontend \u2014 Evasive ('I don't know')",
+    "role": "Frontend Engineer",
+    "level": "Junior",
+    "input_question": "Explain how the browser Event Loop handles microtasks vs macrotasks.",
+    "candidate_input": "i don't know",
+    "structured_output": {
+      "score": 1.5,
+      "accuracy_score": 1.0,
+      "depth_score": 1.0,
+      "comm_score": 2.5,
+      "strengths": [],
+      "gaps": [
+        "No substantive technical answer provided",
+        "Missed core foundational concepts"
+      ],
+      "feedback": "You did not attempt to address the question. In an actual technical interview, never give up silently\u2014talk through your assumptions, state what you know, and ask clarifying questions.",
+      "ideal_answer": "Refer to the model answer to review the essential concepts, tradeoffs, and architectural patterns."
+    }
+  },
+  {
+    "test_id": 4,
+    "title": "Senior Backend \u2014 Connection Pool Exhaustion (Accurate)",
+    "role": "Backend Engineer",
+    "level": "Senior",
+    "input_question": "How do you diagnose and fix relational database connection pool exhaustion under high write load?",
+    "candidate_input": "First, inspect pg_stat_activity to detect long-running queries or connections stuck in 'idle in transaction'. To fix, place PgBouncer in front of Postgres in transaction pooling mode. Ensure application endpoints never hold a database transaction open while awaiting external HTTP calls. Decouple sudden write bursts using a Kafka queue with batch inserts.",
+    "structured_output": {
+      "score": 8.3,
+      "accuracy_score": 9.0,
+      "depth_score": 8.3,
+      "comm_score": 6.7,
+      "strengths": [
+        "Addressed: Inspect pg_stat_activity for idle-in-transaction queries",
+        "Addressed: PgBouncer connection pooler in transaction mode",
+        "Addressed: Asynchronous buffer/queue (Kafka/SQS) for write ingestion"
+      ],
+      "gaps": [
+        "Could deepen discussion on production monitoring and edge-case failure modes"
+      ],
+      "feedback": "Good foundational explanation covering 3 of 3 target areas. To elevate to Staff level, strengthen concrete production tradeoffs and failure mitigations.",
+      "ideal_answer": "A production-grade answer clearly highlights latency tradeoffs, concurrency locks, data consistency guarantees, and failure recovery protocols."
+    }
+  },
+  {
+    "test_id": 5,
+    "title": "Junior Backend \u2014 PostgreSQL vs MongoDB (Good)",
+    "role": "Backend Engineer",
+    "level": "Junior",
+    "input_question": "Compare PostgreSQL and MongoDB. When should you strictly choose PostgreSQL?",
+    "candidate_input": "PostgreSQL is a relational database enforcing strict schemas, foreign keys, and multi-table ACID transactions. MongoDB stores flexible JSON documents. For financial systems, ledgering, and complex relational models where data consistency cannot be compromised, PostgreSQL is strictly preferred.",
+    "structured_output": {
+      "score": 8.1,
+      "accuracy_score": 9.0,
+      "depth_score": 7.9,
+      "comm_score": 6.2,
+      "strengths": [
+        "Addressed: Relational structure, strict schema, foreign keys",
+        "Addressed: ACID multi-table transactions",
+        "Addressed: Use PostgreSQL for financial ledgers and relational data integrity"
+      ],
+      "gaps": [
+        "Could deepen discussion on production monitoring and edge-case failure modes"
+      ],
+      "feedback": "Good foundational explanation covering 3 of 3 target areas. To elevate to Staff level, strengthen concrete production tradeoffs and failure mitigations.",
+      "ideal_answer": "A production-grade answer clearly highlights latency tradeoffs, concurrency locks, data consistency guarantees, and failure recovery protocols."
+    }
+  },
+  {
+    "test_id": 6,
+    "title": "Senior Full-Stack \u2014 Idempotent Distributed Payment (Comprehensive)",
+    "role": "Full-Stack Engineer",
+    "level": "Senior",
+    "input_question": "Design an idempotent distributed payment processing endpoint that prevents double-charging.",
+    "candidate_input": "We require clients to send a unique Idempotency-Key. We insert it into an idempotency table with a UNIQUE constraint. We initiate the payment state machine and lock the user balance row using SELECT FOR UPDATE. If the gateway times out, we do not immediately retry; we mark status as GATEWAY_PENDING and resolve via signed HMAC webhooks and background reconciliation polling.",
+    "structured_output": {
+      "score": 8.4,
+      "accuracy_score": 9.0,
+      "depth_score": 8.5,
+      "comm_score": 7.0,
+      "strengths": [
+        "Addressed: Unique Idempotency-Key with database unique constraint",
+        "Addressed: Row-level locking (SELECT FOR UPDATE) or optimistic locking",
+        "Addressed: Asynchronous webhook reconciliation rather than blind synchronous retries"
+      ],
+      "gaps": [
+        "Could deepen discussion on production monitoring and edge-case failure modes"
+      ],
+      "feedback": "Good foundational explanation covering 3 of 3 target areas. To elevate to Staff level, strengthen concrete production tradeoffs and failure mitigations.",
+      "ideal_answer": "A production-grade answer clearly highlights latency tradeoffs, concurrency locks, data consistency guarantees, and failure recovery protocols."
+    }
+  },
+  {
+    "test_id": 7,
+    "title": "Senior Full-Stack \u2014 Payment (Missing Recovery & Webhooks)",
+    "role": "Full-Stack Engineer",
+    "level": "Senior",
+    "input_question": "Design an idempotent distributed payment processing endpoint that prevents double-charging.",
+    "candidate_input": "I will store an idempotency key in redis and check if it already exists before running the charge.",
+    "structured_output": {
+      "score": 4.3,
+      "accuracy_score": 4.0,
+      "depth_score": 4.0,
+      "comm_score": 5.6,
+      "strengths": [
+        "Provided a coherent initial baseline explanation"
+      ],
+      "gaps": [
+        "Missing consideration: Unique Idempotency-Key with database unique constraint",
+        "Missing consideration: Row-level locking (SELECT FOR UPDATE) or optimistic locking",
+        "Missing consideration: Asynchronous webhook reconciliation rather than blind synchronous retries"
+      ],
+      "feedback": "Good foundational explanation covering 0 of 3 target areas. To elevate to Staff level, strengthen concrete production tradeoffs and failure mitigations.",
+      "ideal_answer": "A production-grade answer clearly highlights latency tradeoffs, concurrency locks, data consistency guarantees, and failure recovery protocols."
+    }
+  },
+  {
+    "test_id": 8,
+    "title": "Senior System Design \u2014 URL Shortener High Scale (Architectural)",
+    "role": "System Design",
+    "level": "Senior",
+    "input_question": "Design a globally distributed URL Shortener serving 10 billion reads per month.",
+    "candidate_input": "10B reads/month is ~3,800 read QPS with peaks of 20,000 QPS, while writes are ~40 QPS. We generate 7-character Base62 short codes using pre-allocated counter ranges from ZooKeeper/Snowflake to guarantee zero collisions. We deploy a Redis cluster caching the top 20% hot URLs, absorbing 80%+ of read traffic. Aggregates are logged to Kafka.",
+    "structured_output": {
+      "score": 7.2,
+      "accuracy_score": 7.3,
+      "depth_score": 7.2,
+      "comm_score": 6.8,
+      "strengths": [
+        "Addressed: Capacity estimation (100:1 read-to-write ratio)",
+        "Addressed: Redis cluster caching hot URLs"
+      ],
+      "gaps": [
+        "Missing consideration: Base62 encoding over a distributed counter service"
+      ],
+      "feedback": "Good foundational explanation covering 2 of 3 target areas. To elevate to Staff level, strengthen concrete production tradeoffs and failure mitigations.",
+      "ideal_answer": "A production-grade answer clearly highlights latency tradeoffs, concurrency locks, data consistency guarantees, and failure recovery protocols."
+    }
+  },
+  {
+    "test_id": 9,
+    "title": "Edge Case \u2014 Minimal / Skip",
+    "role": "Full-Stack Engineer",
+    "level": "Mid",
+    "input_question": "Explain database indexing internals.",
+    "candidate_input": "skip",
+    "structured_output": {
+      "score": 1.5,
+      "accuracy_score": 1.0,
+      "depth_score": 1.0,
+      "comm_score": 2.5,
+      "strengths": [],
+      "gaps": [
+        "No substantive technical answer provided",
+        "Missed core foundational concepts"
+      ],
+      "feedback": "You did not attempt to address the question. In an actual technical interview, never give up silently\u2014talk through your assumptions, state what you know, and ask clarifying questions.",
+      "ideal_answer": "Refer to the model answer to review the essential concepts, tradeoffs, and architectural patterns."
+    }
+  },
+  {
+    "test_id": 10,
+    "title": "Edge Case \u2014 Random Gibberish Input",
+    "role": "Backend Engineer",
+    "level": "Senior",
+    "input_question": "Explain the Saga pattern.",
+    "candidate_input": "asdfghjkl zxcvbnm qwertyuiop",
+    "structured_output": {
+      "score": 1.5,
+      "accuracy_score": 1.0,
+      "depth_score": 1.0,
+      "comm_score": 2.5,
+      "strengths": [],
+      "gaps": [
+        "No substantive technical answer provided",
+        "Missed core foundational concepts"
+      ],
+      "feedback": "You did not attempt to address the question. In an actual technical interview, never give up silently\u2014talk through your assumptions, state what you know, and ask clarifying questions.",
+      "ideal_answer": "Refer to the model answer to review the essential concepts, tradeoffs, and architectural patterns."
+    }
+  }
+]

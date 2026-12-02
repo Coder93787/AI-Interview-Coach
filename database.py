@@ -239,6 +239,37 @@ def get_history(limit: int = 50) -> List[Dict[str, Any]]:
     conn.close()
     return history
 
+def delete_session(session_id: str) -> bool:
+    """Deletes a single interview session and its related child records."""
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT id FROM sessions WHERE id = ?", (session_id,)).fetchone()
+        if not row:
+            return False
+        conn.execute("DELETE FROM evaluations WHERE session_id = ?", (session_id,))
+        conn.execute("DELETE FROM questions WHERE session_id = ?", (session_id,))
+        conn.execute("DELETE FROM usage_logs WHERE session_id = ?", (session_id,))
+        conn.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+def clear_history() -> int:
+    """Deletes all interview sessions and returns the number of removed sessions."""
+    conn = get_db()
+    try:
+        count_row = conn.execute("SELECT COUNT(*) AS c FROM sessions").fetchone()
+        deleted_count = count_row["c"] if count_row else 0
+        conn.execute("DELETE FROM evaluations")
+        conn.execute("DELETE FROM questions")
+        conn.execute("DELETE FROM usage_logs")
+        conn.execute("DELETE FROM sessions")
+        conn.commit()
+        return deleted_count
+    finally:
+        conn.close()
+
 def log_usage(session_id: Optional[str], action: str, model: str, prompt_tokens: int, candidate_tokens: int, latency_ms: int):
     conn = get_db()
     conn.execute(

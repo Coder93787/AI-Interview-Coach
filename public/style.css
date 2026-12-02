@@ -1074,6 +1074,14 @@ body {
   margin-bottom: 1.5rem;
 }
 
+.history-hero-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 .history-hero h2 {
   font-family: var(--font-heading);
   font-size: 1.8rem;
@@ -1082,6 +1090,24 @@ body {
 
 .history-hero p {
   color: var(--text-muted);
+}
+
+.btn-danger-outline {
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+}
+
+.btn-danger-outline:hover {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: var(--accent-rose);
+  color: #fff;
+}
+
+.history-actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .stats-overview-grid {

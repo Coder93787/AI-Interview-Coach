@@ -88,7 +88,7 @@ class InterviewAPIHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.end_headers()
 
@@ -429,6 +429,49 @@ class InterviewAPIHandler(BaseHTTPRequestHandler):
             key = body.get("api_key", "").strip()
             config.GEMINI_API_KEY = key
             self._send_json({"status": "updated", "gemini_configured": bool(key)})
+            return
+
+        # POST fallbacks for deleting history
+        if path == "/api/history/clear":
+            deleted_count = database.clear_history()
+            self._send_json({"status": "cleared", "deleted_count": deleted_count})
+            return
+
+        if path.startswith("/api/history/") and path.endswith("/delete"):
+            session_id = path.split("/")[3]
+            if not database.delete_session(session_id):
+                self._send_error("Session not found", 404)
+                return
+            self._send_json({"status": "deleted", "session_id": session_id})
+            return
+
+        self._send_error("Endpoint not found", 404)
+
+    def do_DELETE(self):
+        parsed = urlparse(self.path)
+        path = parsed.path.rstrip("/")
+
+        # Clear all history
+        if path == "/api/history":
+            deleted_count = database.clear_history()
+            self._send_json({"status": "cleared", "deleted_count": deleted_count})
+            return
+
+        # Delete single session from history
+        if path.startswith("/api/history/"):
+            session_id = path.split("/api/history/")[1]
+            if not database.delete_session(session_id):
+                self._send_error("Session not found", 404)
+                return
+            self._send_json({"status": "deleted", "session_id": session_id})
+            return
+
+        if path.startswith("/api/sessions/"):
+            session_id = path.split("/api/sessions/")[1]
+            if not database.delete_session(session_id):
+                self._send_error("Session not found", 404)
+                return
+            self._send_json({"status": "deleted", "session_id": session_id})
             return
 
         self._send_error("Endpoint not found", 404)

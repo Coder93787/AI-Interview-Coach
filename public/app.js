@@ -642,7 +642,12 @@ async function loadHistoryView() {
     const tbody = document.getElementById("history-table-body");
     tbody.innerHTML = "";
 
+    const clearBtn = document.getElementById("clear-history-btn");
     const history = histData.history || [];
+    if (clearBtn) {
+      clearBtn.classList.toggle("hidden", history.length === 0);
+    }
+
     if (history.length === 0) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 2rem; color: var(--text-dim);">No past interview sessions yet. Start your first session!</td></tr>`;
       return;
@@ -655,21 +660,84 @@ async function loadHistoryView() {
       });
       tr.innerHTML = `
         <td>${dateStr}</td>
-        <td><strong>${h.role}</strong></td>
-        <td>${h.level}</td>
-        <td>${h.topic}</td>
+        <td><strong>${escapeHtml(h.role)}</strong></td>
+        <td>${escapeHtml(h.level)}</td>
+        <td>${escapeHtml(h.topic)}</td>
         <td><strong style="color: var(--accent-green);">${(h.overall_score || 0.0).toFixed(1)}/10</strong></td>
-        <td><span class="badge ${h.verdict.toLowerCase().includes('strong') ? 'badge-accent' : 'badge-subtle'}">${h.verdict || 'In Progress'}</span></td>
+        <td><span class="badge ${(h.verdict || '').toLowerCase().includes('strong') ? 'badge-accent' : 'badge-subtle'}">${escapeHtml(h.verdict || 'In Progress')}</span></td>
         <td>
-          <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="viewPastSession('${h.id}')">
-            View Report
-          </button>
+          <div class="history-actions-cell">
+            <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="viewPastSession('${h.id}')">
+              View Report
+            </button>
+            <button class="btn btn-danger-outline" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;" onclick="deleteHistorySession('${h.id}')" title="Delete session">
+              🗑️ Delete
+            </button>
+          </div>
         </td>
       `;
       tbody.appendChild(tr);
     });
   } catch (e) {
     console.error("Failed to load history:", e);
+  }
+}
+
+async function deleteHistorySession(sessionId) {
+  if (!confirm("Delete this interview session from history?")) return;
+  try {
+    const res = await fetch(`/api/history/${encodeURIComponent(sessionId)}`, {
+      method: "DELETE"
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error || "Failed to delete session.");
+      return;
+    }
+    if (STATE.session && STATE.session.id === sessionId) {
+      STATE.session = null;
+    }
+    showToast("Session deleted from history! 🗑️");
+    await loadHistoryView();
+  } catch (e) {
+    showToast("Error deleting session.");
+  }
+}
+
+async function deleteCurrentSession() {
+  if (!STATE.session || !STATE.session.id) return;
+  const sessionId = STATE.session.id;
+  if (!confirm("Delete this interview session from history?")) return;
+  try {
+    const res = await fetch(`/api/history/${encodeURIComponent(sessionId)}`, {
+      method: "DELETE"
+    });
+    if (!res.ok) {
+      showToast("Failed to delete session.");
+      return;
+    }
+    STATE.session = null;
+    showToast("Session deleted from history! 🗑️");
+    switchView("history");
+  } catch (e) {
+    showToast("Error deleting session.");
+  }
+}
+
+async function clearAllHistory() {
+  if (!confirm("Delete ALL interview practice history? This cannot be undone.")) return;
+  try {
+    const res = await fetch("/api/history", { method: "DELETE" });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error || "Failed to clear history.");
+      return;
+    }
+    STATE.session = null;
+    showToast(`Cleared ${data.deleted_count || 0} session(s) from history! 🗑️`);
+    await loadHistoryView();
+  } catch (e) {
+    showToast("Error clearing history.");
   }
 }
 

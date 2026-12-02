@@ -295,6 +295,7 @@
 
       <!-- Action Buttons (LinkedIn Share + PDF Print) -->
       <div class="report-actions-wrap">
+        <button class="btn btn-danger-outline" id="delete-current-report-btn" onclick="deleteCurrentSession()">🗑️ Delete Session</button>
         <button class="btn btn-secondary" onclick="switchView('setup')">Start Another Session</button>
         <button class="btn btn-secondary" onclick="window.print()">🖨️ Print / Save PDF</button>
         <button class="btn btn-linkedin" onclick="copyLinkedInSharePost()">
@@ -305,9 +306,14 @@
 
     <!-- VIEW 4: HISTORY & ANALYTICS -->
     <section id="history-view" class="view-panel">
-      <div class="history-hero">
-        <h2>Your Interview Practice History</h2>
-        <p>Review past sessions, score progression, and key areas for improvement.</p>
+      <div class="history-hero history-hero-row">
+        <div>
+          <h2>Your Interview Practice History</h2>
+          <p>Review past sessions, score progression, and key areas for improvement.</p>
+        </div>
+        <button class="btn btn-danger-outline hidden" id="clear-history-btn" onclick="clearAllHistory()">
+          🗑️ Clear All History
+        </button>
       </div>
 
       <div class="stats-overview-grid" id="stats-overview">

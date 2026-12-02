@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Mock Interview Coach — Bar Raiser Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-logo" onclick="switchView('setup')">
+        <span class="logo-icon">🎯</span>
+        <div class="logo-text">
+          <span class="logo-title">BarRaiser AI</span>
+          <span class="logo-tag">ALTA BUILDER 30 • Track B</span>
+        </div>
+      </div>
+
+      <nav class="header-nav">
+        <button class="nav-btn active" id="nav-interview" onclick="switchView('setup')">
+          <span>⚡</span> New Interview
+        </button>
+        <button class="nav-btn" id="nav-history" onclick="switchView('history')">
+          <span>📜</span> History & Stats
+        </button>
+        <button class="nav-btn ghost-btn" id="nav-key" onclick="openKeyModal()">
+          <span id="key-indicator" class="status-dot"></span>
+          <span id="key-text">API Key</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main App Shell -->
+  <main class="main-content">
+    
+    <!-- VIEW 1: SETUP & CONFIGURATION -->
+    <section id="setup-view" class="view-panel active">
+      <div class="hero-banner">
+        <div class="hero-badge">AI Interview Coach</div>
+        <h1 class="hero-title">Practice Technical Interviews Like a Senior Engineer</h1>
+        <p class="hero-subtitle">
+          Realistic technical mock interviews with instant rubric scoring, gap analysis, and Staff Engineer model answers.
+        </p>
+      </div>
+
+      <div class="setup-grid">
+        <!-- Role Selection -->
+        <div class="config-card">
+          <label class="section-label">1. Select Target Role</label>
+          <div class="roles-selection" id="roles-container">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Experience Level & Topic -->
+        <div class="config-card">
+          <label class="section-label">2. Target Seniority & Depth</label>
+          <div class="pill-group" id="level-pills">
+            <button type="button" class="pill-btn" data-level="Junior">Junior (0-2 yrs)</button>
+            <button type="button" class="pill-btn active" data-level="Mid">Mid-Level (2-5 yrs)</button>
+            <button type="button" class="pill-btn" data-level="Senior">Senior / Lead (5+ yrs)</button>
+          </div>
+
+          <label class="section-label" style="margin-top: 1.5rem;">3. Focus Topic</label>
+          <div class="topic-picker">
+            <select id="topic-select" class="custom-select">
+              <!-- Dynamically populated based on chosen role -->
+            </select>
+          </div>
+
+          <label class="section-label" style="margin-top: 1.5rem;">4. Session Length</label>
+          <div class="pill-group" id="count-pills">
+            <button type="button" class="pill-btn active" data-count="3">3 Questions (Sprint)</button>
+            <button type="button" class="pill-btn" data-count="5">5 Questions (Deep Dive)</button>
+            <button type="button" class="pill-btn" data-count="10">10 Questions (Marathon)</button>
+          </div>
+
+          <label class="section-label" style="margin-top: 1.5rem;">5. Resume / Job Description Context (Optional)</label>
+          <div class="context-upload-box">
+            <div class="upload-row">
+              <label for="context-file-input" class="btn btn-secondary upload-label-btn">
+                📄 Upload PDF / TXT
+              </label>
+              <input type="file" id="context-file-input" accept=".pdf,.txt,.md" class="hidden" onchange="handleContextUpload(event)" />
+              <span class="upload-status-text" id="context-upload-status">No file attached (optional)</span>
+              <button type="button" id="clear-context-btn" class="clear-ctx-btn hidden" onclick="clearUploadedContext()">✕</button>
+            </div>
+            <div id="context-skills-preview" class="skills-preview hidden"></div>
+          </div>
+
+          <div class="start-action-wrap">
+            <button class="btn btn-primary btn-large" id="start-btn" onclick="startInterview()">
+              Start Mock Interview Session 🚀
+            </button>
+            <p class="footnote">Zero setup required. Powered by Gemini & Intelligent Rubric Evaluator.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: LIVE INTERVIEW ARENA -->
+    <section id="interview-view" class="view-panel">
+      <div class="interview-header-hud">
+        <div class="hud-left">
+          <div class="hud-pill" id="hud-role-pill">⚡ Full-Stack Engineer</div>
+          <div class="hud-pill hud-level" id="hud-level-pill">Mid-Level</div>
+          <div class="hud-pill hud-topic" id="hud-topic-pill">Event Loop</div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-progress">
+            <span id="hud-question-counter">Question 1 of 3</span>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="hud-progress-fill" style="width: 33%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="question-container card">
+        <div class="card-header">
+          <div class="tag-group">
+            <span class="badge badge-accent" id="q-category">Core Fundamentals</span>
+            <span class="badge badge-subtle" id="q-difficulty">Mid-Level</span>
+          </div>
+          <button class="hint-toggle-btn" onclick="toggleCriteriaHint()">
+            💡 Target Rubric Concepts
+          </button>
+        </div>
+
+        <h2 class="question-text" id="active-question-text">
+          Loading question...
+        </h2>
+
+        <div class="rubric-hint-box hidden" id="rubric-hint-box">
+          <span class="hint-title">Target concepts expected by the interviewer:</span>
+          <ul id="rubric-hint-list"></ul>
+        </div>
+      </div>
+
+      <!-- Candidate Answer Workspace -->
+      <div class="answer-container card">
+        <div class="card-header">
+          <span class="workspace-label">Your Answer</span>
+          <div class="voice-controls">
+            <button type="button" class="voice-btn" id="voice-btn" onclick="toggleVoiceDictation()" title="Dictate answer with speech-to-text">
+              <span class="mic-icon">🎙️</span> <span id="voice-label">Speak Answer</span>
+            </button>
+            <span class="char-count" id="char-counter">0 / 4000 characters</span>
+          </div>
+        </div>
+
+        <textarea
+          id="answer-input"
+          class="answer-textarea"
+          rows="8"
+          placeholder="Type or dictate your technical response here. Walk through your thought process, data structures, trade-offs, and failure handling... (Press Ctrl + Enter to submit)"
+        ></textarea>
+
+        <div class="answer-actions">
+          <span class="shortcut-hint">Tip: Use <code>Ctrl + Enter</code> to submit</span>
+          <button class="btn btn-primary" id="submit-answer-btn" onclick="submitAnswer()">
+            Submit for Bar-Raiser Evaluation ✨
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State Overlay -->
+      <div class="evaluation-loading hidden" id="eval-loading">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">
+          <h3>Senior Interviewer is Reviewing Your Answer</h3>
+          <p>Analyzing technical accuracy, architectural depth, trade-offs, and communication clarity...</p>
+        </div>
+      </div>
+
+      <!-- Instant Feedback Card (Rendered upon submission) -->
+      <div class="feedback-container card hidden" id="feedback-card">
+        <div class="feedback-header">
+          <div class="score-badge-wrap">
+            <div class="score-circle" id="fb-score-circle">
+              <span class="score-value" id="fb-score-val">8.5</span>
+              <span class="score-total">/10</span>
+            </div>
+            <div class="score-meta">
+              <h3 id="fb-score-title">Strong Technical Response</h3>
+              <p id="fb-score-subtitle">Evaluated against Senior Bar Raiser standards</p>
+            </div>
+          </div>
+
+          <div class="sub-metrics-grid">
+            <div class="metric-pill">
+              <span class="m-label">Accuracy</span>
+              <span class="m-value" id="fb-accuracy">8.5</span>
+            </div>
+            <div class="metric-pill">
+              <span class="m-label">Depth</span>
+              <span class="m-value" id="fb-depth">8.0</span>
+            </div>
+            <div class="metric-pill">
+              <span class="m-label">Clarity</span>
+              <span class="m-value" id="fb-comm">9.0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-body">
+          <!-- Strengths -->
+          <div class="feedback-section strengths-section">
+            <h4><span class="sec-icon">✅</span> Key Strengths</h4>
+            <ul id="fb-strengths-list"></ul>
+          </div>
+
+          <!-- Gaps -->
+          <div class="feedback-section gaps-section">
+            <h4><span class="sec-icon">⚠️</span> Blind Spots & Missing Considerations</h4>
+            <ul id="fb-gaps-list"></ul>
+          </div>
+
+          <!-- Coach Feedback -->
+          <div class="feedback-section coach-notes">
+            <h4><span class="sec-icon">💬</span> Interviewer Coaching Note</h4>
+            <p id="fb-coach-feedback"></p>
+          </div>
+
+          <!-- Staff Model Answer (Accordion) -->
+          <div class="model-answer-accordion">
+            <button class="accordion-toggle" onclick="toggleModelAnswer()">
+              <span>📖 Compare with Staff Engineer Model Answer</span>
+              <span class="arrow-icon">▼</span>
+            </button>
+            <div class="model-answer-content hidden" id="model-answer-box">
+              <p id="fb-ideal-answer"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="next-action-bar">
+          <button class="btn btn-primary btn-large" id="next-q-btn" onclick="goToNextQuestion()">
+            Continue to Next Question ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: COMPREHENSIVE SESSION REPORT -->
+    <section id="summary-view" class="view-panel">
+      <div class="report-header card">
+        <div class="verdict-banner" id="rep-verdict-banner">
+          <div class="verdict-tag" id="rep-verdict">STRONG HIRE</div>
+          <h1 class="rep-title">Mock Interview Performance Synthesis</h1>
+          <p class="rep-meta" id="rep-meta-text">Full-Stack Engineer • Mid-Level • 3 Questions Completed</p>
+        </div>
+        <div class="overall-score-display">
+          <span class="overall-number" id="rep-overall-score">8.7</span>
+          <span class="overall-label">Final Weighted Score / 10</span>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <!-- Radar & Skill Breakdown -->
+        <div class="card report-card">
+          <h3>Skill Competency Radar</h3>
+          <div class="skill-bars" id="radar-bars-container">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Strengths & Roadmap -->
+        <div class="card report-card">
+          <h3>Top Strengths</h3>
+          <ul class="highlight-list green-ticks" id="rep-top-strengths"></ul>
+
+          <h3 style="margin-top: 1.5rem;">Priority Study Areas</h3>
+          <ul class="highlight-list amber-warning" id="rep-priority-areas"></ul>
+
+          <div class="study-plan-box">
+            <h4>💡 Recommended Next Practice</h4>
+            <p id="rep-study-plan"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Session Transcript Review -->
+      <div class="card report-transcript">
+        <h3>Interview Transcript & Question Review</h3>
+        <div class="transcript-list" id="rep-transcript-list"></div>
+      </div>
+
+      <!-- Action Buttons (LinkedIn Share + PDF Print) -->
+      <div class="report-actions-wrap">
+        <button class="btn btn-secondary" onclick="switchView('setup')">Start Another Session</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button class="btn btn-linkedin" onclick="copyLinkedInSharePost()">
+          <span class="li-icon">💼</span> Copy LinkedIn Post (#ALTABuilder30)
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 4: HISTORY & ANALYTICS -->
+    <section id="history-view" class="view-panel">
+      <div class="history-hero">
+        <h2>Your Interview Practice History</h2>
+        <p>Review past sessions, score progression, and key areas for improvement.</p>
+      </div>
+
+      <div class="stats-overview-grid" id="stats-overview">
+        <div class="stat-box">
+          <span class="stat-num" id="stat-total-sessions">0</span>
+          <span class="stat-title">Sessions Completed</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="stat-avg-score">0.0</span>
+          <span class="stat-title">Average Score</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="stat-tokens">0</span>
+          <span class="stat-title">AI Tokens Processed</span>
+        </div>
+      </div>
+
+      <div class="card history-table-card">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Role</th>
+              <th>Seniority</th>
+              <th>Topic</th>
+              <th>Score</th>
+              <th>Verdict</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: API Key Configuration -->
+  <div class="modal-overlay hidden" id="key-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Gemini API Key Configuration</h3>
+        <button class="close-modal-btn" onclick="closeKeyModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          Enter your <strong>Google Gemini API Key</strong> to unlock real-time, LLM-generated questions and evaluations.
+          If left empty, the application runs on its high-fidelity built-in domain evaluator.
+        </p>
+        <div class="input-wrap">
+          <input type="password" id="modal-api-key-input" class="text-input" placeholder="AIzaSy..." />
+        </div>
+        <div class="modal-status" id="modal-key-status"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeKeyModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveApiKey()">Save & Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast-notify"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

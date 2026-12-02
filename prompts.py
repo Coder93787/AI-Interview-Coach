@@ -14,7 +14,15 @@ Interview Persona Guidelines:
 5. Always output STRICT, VALID JSON ONLY. Never include markdown code blocks, backticks, or explanatory prose outside the JSON object.
 """
 
-def build_question_prompt(role: str, level: str, topic: str, question_index: int, total_questions: int, previous_context: list = None) -> str:
+def build_question_prompt(
+    role: str,
+    level: str,
+    topic: str,
+    question_index: int,
+    total_questions: int,
+    previous_context: list = None,
+    candidate_context: str = None
+) -> str:
     """Builds prompt to generate the next interview question with structured criteria."""
     stage = "foundational warm-up"
     if question_index == 1:
@@ -28,11 +36,16 @@ def build_question_prompt(role: str, level: str, topic: str, question_index: int
         for i, item in enumerate(previous_context):
             prev_summary += f"- Q{i+1}: {item.get('question_text')} (Score: {item.get('score', 'N/A')}/10)\n"
 
+    context_block = ""
+    if candidate_context and candidate_context.strip():
+        snippet = candidate_context.strip()[:1500]
+        context_block = f"Candidate Background / Resume / Notes Context:\n\"\"\"{snippet}\"\"\"\nTailor the question to probe relevant skills or experience from this context where applicable.\n"
+
     return f"""Task: Generate Question {question_index + 1} of {total_questions} for a {level} {role} interview.
 Focus Topic: {topic}
 Interview Stage: {stage}
 
-{prev_summary}
+{context_block}{prev_summary}
 
 Requirements:
 - The question must match the seniority of a {level} engineer.

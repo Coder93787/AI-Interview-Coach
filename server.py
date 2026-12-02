@@ -11,6 +11,7 @@ import os
 import json
 import uuid
 import time
+import base64
 import mimetypes
 from urllib.parse import urlparse, parse_qs
 from http.server import HTTPServer, BaseHTTPRequestHandler
@@ -18,6 +19,7 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 import config
 import database
 import ai_service
+import input_parser
 
 # Predefined Roles & Topics
 AVAILABLE_ROLES = [
@@ -194,6 +196,64 @@ class InterviewAPIHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/")
 
+        # Day 19 Deliverable: Upload / Input Parsing Endpoint (PDF or plain text)
+        if path in ("/api/upload", "/api/parse-input"):
+            content_type = self.headers.get("Content-Type", "")
+            content_length = int(self.headers.get("Content-Length", 0))
+            if content_length <= 0:
+                self._send_error("Request body is empty. Upload a file (.pdf, .txt, .md) or provide text.", 400)
+                return
+            if content_length > input_parser.MAX_FILE_BYTES + 4096:
+                self._send_error("Uploaded payload exceeds 2 MB limit.", 400)
+                return
+
+            raw_body = self.rfile.read(content_length)
+            try:
+                if "multipart/form-data" in content_type.lower():
+                    fname, fbytes, text_field = input_parser.parse_multipart_form_data(content_type, raw_body)
+                    parsed_result = input_parser.parse_uploaded_input(
+                        filename=fname,
+                        file_bytes=fbytes,
+                        raw_text=text_field
+                    )
+                else:
+                    body = json.loads(raw_body.decode("utf-8"))
+                    if body.get("content_base64"):
+                        decoded_bytes = base64.b64decode(body["content_base64"], validate=True)
+                        parsed_result = input_parser.parse_uploaded_input(
+                            filename=body.get("filename", "uploaded.txt"),
+                            file_bytes=decoded_bytes
+                        )
+                    else:
+                        parsed_result = input_parser.parse_uploaded_input(
+                            raw_text=body.get("text")
+                        )
+                self._send_json(parsed_result, 200)
+            except input_parser.InputParsingError as e:
+                self._send_error(str(e), 400)
+            except Exception as e:
+                self._send_error(f"Failed to parse input: {e}", 400)
+            return
+
+        # Day 20 Deliverable: Core AI Pipeline Part 1 (Question Generation on sample/uploaded data)
+        if path == "/api/pipeline/stage1":
+            body = self._read_json()
+            role = body.get("role", "Full-Stack Engineer")
+            level = body.get("level", "Mid")
+            topic = body.get("topic", "Core Fundamentals")
+            num_questions = int(body.get("num_questions", 3))
+            context_text = body.get("context_text", "")
+
+            pipeline_out = ai_service.run_pipeline_stage_1(
+                role=role,
+                level=level,
+                topic=topic,
+                num_questions=num_questions,
+                candidate_context=context_text
+            )
+            self._send_json(pipeline_out, 200)
+            return
+
         # Start interview session (Day 20)
         if path == "/api/sessions/start":
             body = self._read_json()
@@ -201,6 +261,7 @@ class InterviewAPIHandler(BaseHTTPRequestHandler):
             level = body.get("level", "Junior")
             topic = body.get("topic", "Core Fundamentals")
             num_questions = int(body.get("num_questions", 3))
+            context_text = body.get("context_text", "")
 
             # User can optionally provide dynamic GEMINI_API_KEY from frontend
             if body.get("api_key"):
@@ -210,7 +271,9 @@ class InterviewAPIHandler(BaseHTTPRequestHandler):
             session = database.create_session(session_id, role, level, topic, num_questions)
 
             # Generate first question
-            first_q = ai_service.generate_interview_question(role, level, topic, 0, num_questions)
+            first_q = ai_service.generate_interview_question(
+                role, level, topic, 0, num_questions, candidate_context=context_text
+            )
             database.save_question(
                 session_id=session_id,
                 question_index=0,

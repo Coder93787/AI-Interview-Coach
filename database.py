@@ -108,15 +108,17 @@ def init_db():
 def create_session(session_id: str, role: str, level: str, topic: str, num_questions: int = 3, user_id: str = "anonymous") -> Dict[str, Any]:
     conn = get_db()
     now = time.time()
-    conn.execute(
-        """
-        INSERT INTO sessions (id, user_id, role, level, topic, num_questions, current_index, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, 0, 'active', ?)
-        """,
-        (session_id, user_id, role, level, topic, num_questions, now)
-    )
-    conn.commit()
-    conn.close()
+    try:
+        conn.execute(
+            """
+            INSERT INTO sessions (id, user_id, role, level, topic, num_questions, current_index, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 0, 'active', ?)
+            """,
+            (session_id, user_id, role, level, topic, num_questions, now)
+        )
+        conn.commit()
+    finally:
+        conn.close()
     return get_session(session_id)
 
 def get_session(session_id: str) -> Optional[Dict[str, Any]]:

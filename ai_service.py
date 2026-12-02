@@ -357,9 +357,18 @@ def evaluate_with_fallback_rubric(role: str, level: str, question: str, criteria
 
 # High-Level Orchestration API
 
-def generate_interview_question(role: str, level: str, topic: str, question_index: int, total_questions: int, prev_context: list = None) -> Dict[str, Any]:
+def generate_interview_question(
+    role: str,
+    level: str,
+    topic: str,
+    question_index: int,
+    total_questions: int,
+    prev_context: list = None,
+    candidate_context: str = None
+) -> Dict[str, Any]:
     """Generates the next interview question using Gemini API with fallback."""
-    cache_key = hashlib.md5(f"q:{role}:{level}:{topic}:{question_index}".encode("utf-8")).hexdigest()
+    ctx_hash = hashlib.md5((candidate_context or "").encode("utf-8")).hexdigest()[:8]
+    cache_key = hashlib.md5(f"q:{role}:{level}:{topic}:{question_index}:{ctx_hash}".encode("utf-8")).hexdigest()
     cached = database.get_cache(cache_key)
     if cached:
         try:
@@ -367,7 +376,9 @@ def generate_interview_question(role: str, level: str, topic: str, question_inde
         except Exception:
             pass
 
-    prompt = prompts.build_question_prompt(role, level, topic, question_index, total_questions, prev_context)
+    prompt = prompts.build_question_prompt(
+        role, level, topic, question_index, total_questions, prev_context, candidate_context
+    )
     result, p_tok, c_tok = call_gemini(prompt, temperature=0.4)
 
     if result and "question" in result:
@@ -375,9 +386,64 @@ def generate_interview_question(role: str, level: str, topic: str, question_inde
         database.set_cache(cache_key, json.dumps(result))
         return result
 
-    # Fallback
+    # Fallback (enrich with candidate_context skills if available)
     fallback = get_fallback_question(role, level, topic, question_index)
+    if candidate_context and question_index == 0:
+        import input_parser
+        skills = input_parser.extract_skills(candidate_context)
+        if skills:
+            skills_str = ", ".join(skills[:3])
+            fallback = dict(fallback)
+            fallback["question"] = f"[Tailored to your background in {skills_str}] " + fallback["question"]
     return fallback
+
+
+def run_pipeline_stage_1(
+    role: str,
+    level: str,
+    topic: str,
+    num_questions: int = 3,
+    candidate_context: str = None
+) -> Dict[str, Any]:
+    """
+    Day 20 Core AI Pipeline (Part 1):
+    Takes parsed input/context + role/level/topic and generates the full
+    structured interview question set with evaluation criteria.
+    """
+    import input_parser
+
+    detected_skills = input_parser.extract_skills(candidate_context) if candidate_context else []
+    questions: List[Dict[str, Any]] = []
+    prev_context: List[Dict[str, Any]] = []
+
+    for idx in range(max(1, min(num_questions, 10))):
+        q = generate_interview_question(
+            role=role,
+            level=level,
+            topic=topic,
+            question_index=idx,
+            total_questions=num_questions,
+            prev_context=prev_context,
+            candidate_context=candidate_context
+        )
+        questions.append({
+            "question_index": idx,
+            "question": q.get("question", ""),
+            "category": q.get("category", "Technical"),
+            "difficulty": q.get("difficulty", level),
+            "key_criteria": q.get("key_criteria", [])
+        })
+        prev_context.append({"question_text": q.get("question", ""), "score": "N/A"})
+
+    return {
+        "stage": "Core AI Pipeline - Part 1 (Question Generation)",
+        "role": role,
+        "level": level,
+        "topic": topic,
+        "detected_skills": detected_skills,
+        "question_count": len(questions),
+        "questions": questions
+    }
 
 
 def evaluate_candidate_answer(role: str, level: str, question: str, criteria: list, user_answer: str, session_id: str = None) -> Dict[str, Any]:

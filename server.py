@@ -14,7 +14,7 @@ import time
 import base64
 import mimetypes
 from urllib.parse import urlparse, parse_qs
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 import config
 import database
@@ -461,7 +461,7 @@ class InterviewAPIHandler(BaseHTTPRequestHandler):
 
 def run(host=config.HOST, port=config.PORT):
     server_address = (host, port)
-    httpd = HTTPServer(server_address, InterviewAPIHandler)
+    httpd = ThreadingHTTPServer(server_address, InterviewAPIHandler)
     print(f"===========================================================")
     print(f"🚀 AI Mock Interview Coach is running at: http://localhost:{port}")
     print(f"   Gemini Key configured: {bool(config.GEMINI_API_KEY)}")
